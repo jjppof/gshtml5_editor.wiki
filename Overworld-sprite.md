@@ -33,7 +33,7 @@ First pointer content of collection of pointers to the graphical sprite data of 
 
 ![](https://raw.githubusercontent.com/jjppof/goldensun_extractor/master/help/first_isaac.png)
 
-Decompressing this data will result in an array of pixels containing the indexes (0-255) of the pallete. From the index, is possible to get the color, then you have a array of colors assembling the bitmap image.
+Decompressing this data will result in an array of pixels containing the indexes (0-255) of the pallete. From the index, is possible to get the color, then you have an array of colors to assemble the bitmap image.
 
 ![](https://raw.githubusercontent.com/jjppof/goldensun_extractor/master/help/pallete_index.png)
 
