@@ -29,6 +29,9 @@ _Frame 0 (0.6 seconds) -> Frame 1 (0.2 seconds) -> Frame 2 (1 second) -> End_
 
 _Even if the walk animation is #1 and cast is #2. That way you can have frames out of order. Sprite rotations can further influence which frames are grabbed, but these tend to be consistent across sprites because of how the sprite/frame list is normally organized."_
 
+First pointer content of collection of pointers to the graphical sprite data of first isaac sprite.
+
+![](https://raw.githubusercontent.com/jjppof/goldensun_extractor/master/help/first_isaac.png)
 
 ### Overworld sprites use this pallete:
 
