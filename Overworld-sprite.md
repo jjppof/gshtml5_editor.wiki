@@ -33,6 +33,199 @@ First pointer content of collection of pointers to the graphical sprite data of 
 
 ![](https://raw.githubusercontent.com/jjppof/goldensun_extractor/master/help/first_isaac.png)
 
+### Decompression algorithm used in GSTLA editor:
+
+```javascript
+//read_sprite(file,pos,palette,width,height,compression value, pal swap)
+//argument0 = file
+//argument1 = pos
+//argument2 = palette
+//argument3 = width
+//...
+//Example of 'pos' could be 0x08‭319126‬ (the initial pointer of the sprite data)
+var pixelcount, file, maxpixelcount, dx, dy, byte, pal, pos, pos2, pos3, surface, i, a, b, c, d, list, list2, pal_swap;
+
+if (global.sprites_usesurface)
+{
+ surface=surface_create(argument3,argument4+1)
+ surface_set_target(surface)
+ draw_clear_alpha(c_white,0)
+}
+else
+{ draw_clear(c_white); }
+
+if argument5=1
+{
+ file=decompress(argument0,argument1);
+ if file!=''
+ { argument0=file_bin_open(file,0); argument1=0; }
+ else
+ {
+  if (!global.sprites_usesurface)
+  { surface=sprite_create_from_screen(0,0,argument3,argument4+1,1,0,0,0); }
+  return surface
+ }
+}
+
+pos=file_bin_position(argument0)
+
+for (i=0; i<224; i+=1)
+{ pal_swap[i]=i; }
+
+if (argument6!=0)
+{
+ if argument6>6
+ {
+  if (argument6==7 || argument6==8)
+  {
+   for (i=0; i<224; i+=1)
+   { pal_swap[i]=15; argument6=0; }
+  }
+  else if (argument6==13 || argument6=15)
+  {
+   for (i=0; i<224; i+=1)
+   { pal_swap[i]=0; argument6=0; }
+  }
+  else if (argument6==14)
+  {
+   for (i=0; i<224; i+=1)
+   { pal_swap[i]=1; argument6=0; }
+  }
+  else
+  { argument6-=2 }
+ }
+ if argument6!=0
+ {
+  i=READU32(global.file,global.filetable+$C)
+  file_bin_seek(global.file,(i+$2A8+argument6*$100-$F0*(global.version==0))&$1FFFFFF)
+  for (i=0; i<224; i+=1)
+  { pal_swap[i]=file_bin_read_byte(global.file) }
+ }
+}
+pixelcount=0; maxpixelcount=argument3*argument4
+
+
+file_bin_seek(argument0,argument1&$1FFFFFF)
+jump=0;
+if argument5==3
+{ jump=file_bin_read_byte(argument0)+(file_bin_read_byte(argument0)<<8); }
+
+list=ds_list_create()
+if jump!=2
+{
+ do
+ {
+  byte=file_bin_read_byte(argument0)
+  pixelcount+=max((byte-223),1)
+  ds_list_add(list,byte)
+ }
+ until (ds_list_size(list)>=jump-2 and jump!=0) or pixelcount>=maxpixelcount
+}
+
+list2=ds_list_create()
+
+draw_clear(c_white)
+draw_primitive_begin(pr_pointlist)
+dx=0; dy=0; i=0; b=0; c=0; pos2=-1; pixelcount=0;
+do
+{
+ if jump!=0
+ {
+  while ds_list_size(list2)=0
+  {
+   byte=file_bin_read_byte(argument0)
+   a=0
+   repeat (8)
+   {
+    if (byte&(1<<a))
+    { c+=1; }
+    else
+    { ds_list_add(list2,c); c=0; }
+    a+=1
+   }
+   d=ds_list_find_value(list2,0); b=0;
+  }
+  if pos2=-1
+  {
+   if b=d
+   {
+    a=file_bin_read_byte(argument0)
+    b=file_bin_read_byte(argument0)
+    b+=(a&15)<<8
+    d=(a>>4)
+    if (d=0)
+    { d=file_bin_read_byte(argument0)+18; }
+    else
+    { d+=2; }
+    pos2=file_bin_position(argument0)
+    file_bin_seek(argument0,(argument1&$1FFFFFF)-b+2)
+    b=0;
+   }
+   else
+   {
+    if i>=ds_list_size(list)
+    { byte=0; }
+    else
+    { byte=ds_list_find_value(list,i); } i+=1; b+=1;
+   }
+  }
+  if pos2!=-1
+  {
+   byte=file_bin_read_byte(argument0)
+   b+=1;
+   if b=d
+   {
+    file_bin_seek(argument0,pos2)
+    ds_list_delete(list2,0)
+    d=ds_list_find_value(list2,0)
+    b=0; pos2=-1;
+   }
+  }
+ }
+ else
+ { byte=ds_list_find_value(list,i); i+=1; }
+ 
+ if (byte<224)
+ {
+  draw_vertex_color(dx,dy,ds_list_find_value(argument2,pal_swap[byte]),(byte!=0));
+ }
+ 
+ dx+=max(byte-223,1)
+ dy+=(dx div argument3)
+ dx=(dx mod argument3)
+ pixelcount+=1
+ if (pixelcount mod 512)
+ {
+  draw_primitive_end()
+  draw_primitive_begin(pr_pointlist)
+ }
+}
+until (dy>=argument4 && argument5==1) || (byte=0 && argument5!=1)
+
+draw_primitive_end()
+if (global.sprites_usesurface)
+{
+ surface_reset_target();
+ i=surface;
+ surface=sprite_create_from_surface(surface,0,0,argument3,argument4+1,1,0,0,0)
+ surface_free(i)
+}
+else
+{ surface=sprite_create_from_screen(0,0,argument3,argument4+1,1,0,0,0); }
+
+ds_list_destroy(list)
+ds_list_destroy(list2)
+file_bin_seek(argument0,pos)
+
+if argument5=1
+{
+ file_bin_close(argument0)
+ file_delete(file);
+}
+
+return surface
+```
+
 Decompressing this data will result in an array of pixels containing the indexes (0-255) of the pallete. From the index, is possible to get the color, then you have an array of colors to assemble the bitmap image.
 
 ![](https://raw.githubusercontent.com/jjppof/goldensun_extractor/master/help/pallete_index.png)
