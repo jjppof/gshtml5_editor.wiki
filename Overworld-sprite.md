@@ -296,7 +296,7 @@ std::vector<unsigned char> decompress_3(unsigned int pos, unsigned int width, un
         }
         output.push(byte);
         ++pixelcount;
-    } while(!(pixelcount < maxpixelcount));
+    } while(pixelcount < maxpixelcount);
     return output;
 }
 ```
