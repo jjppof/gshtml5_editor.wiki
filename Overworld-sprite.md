@@ -225,6 +225,81 @@ if argument5=1
 
 return surface
 ```
+### C++ draft
+```c++
+#include <algorithm>
+#include <vector>
+
+//LOAD_BYTE and LOAD_SHORT advances on input buffer
+std::vector<unsigned char> decompress_3(unsigned int pos, unsigned int width, unsigned int height) {
+    unsigned int pixelcount = 0;
+    unsigned int jump = 0;
+    unsigned int maxpixelcount = width * height;
+    std::vector<unsigned char> v;
+    std::vector<unsigned char> v2;
+    std::vector<unsigned char> output;
+    unsigned char a, byte, d, b = 0, c = 0;
+    unsigned int pos2 = -1, i = 0;
+    jump |= LOAD_SHORT(pos);
+    if (jump != 2) {
+        do {
+            byte = LOAD_BYTE(pos);
+            pixelcount += std::max({byte - 223}, 1);
+            v.push(byte);
+        } while((v.size() >= jump - 2 && jump != 0) || pixelcount >= maxpixelcount);
+    }
+    pixelcount = 0;
+    do {
+        if (jump != 0) {
+            while (v2.size() == 0) {
+                byte = READ_BYTE(pos);
+                a = 0;
+                for (int i = 0; i < 8; ++i) {
+                    if (byte & (1 <<a)) {
+                        ++c;
+                    } else {
+                        v2.push(c);
+                        c = 0;
+                    }
+                    ++a;
+                }
+                d = v2[0];
+                b = 0;
+            }
+            if (pos2 == -1) {
+                if (b == d) {
+                    a = READ_BYTE(pos);
+                    b = READ_BYTE(pos);
+                    b += (a & 15) << 8;
+                    d = a >> 4;
+                    if (d == 0) {
+                        d = READ_BYTE(pos) + 18;
+                    } else {
+                        d += 2;
+                    }
+                    pos2 = GET_RELATIVE_POSITION(pos);
+                    SET_POSITION(pos - b + 2);
+                    b = 0;
+                } else {
+                    if (i >= v.size()) {
+                        byte = 0;
+                    } else {
+                        byte = v[i];
+                    }
+                    ++i;
+                    ++b;
+                }
+            }
+        } else {
+            byte = v[i];
+            ++i;
+        }
+        output.push(byte);
+        ++pixelcount;
+    } while(pixelcount < maxpixelcount);
+    return output;
+}
+```
 
 Decompressing this data will result in an array of pixels containing the indexes (0-255) of the pallete. From the index, is possible to get the color, then you have an array of colors to assemble the bitmap image.
 
