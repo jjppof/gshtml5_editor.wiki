@@ -233,7 +233,7 @@ return surface
 //LOAD_BYTE and LOAD_SHORT advances on input buffer
 std::vector<unsigned char> decompress_3(unsigned int pos, unsigned int width, unsigned int height) {
     unsigned int pixelcount = 0;
-    unsigned int jump = 0;
+    int jump = 0;
     unsigned int maxpixelcount = width * height;
     std::vector<unsigned char> v;
     std::vector<unsigned char> v2;
@@ -246,7 +246,7 @@ std::vector<unsigned char> decompress_3(unsigned int pos, unsigned int width, un
             byte = LOAD_BYTE(pos);
             pixelcount += std::max({byte - 223}, 1);
             v.push(byte);
-        } while((v.size() >= jump - 2 && jump != 0) || pixelcount >= maxpixelcount);
+        } while(!((v.size() >= jump - 2 && jump != 0) || pixelcount >= maxpixelcount));
     }
     pixelcount = 0;
     do {
@@ -296,7 +296,7 @@ std::vector<unsigned char> decompress_3(unsigned int pos, unsigned int width, un
         }
         output.push(byte);
         ++pixelcount;
-    } while(pixelcount < maxpixelcount);
+    } while(!(pixelcount < maxpixelcount));
     return output;
 }
 ```
