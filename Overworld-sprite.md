@@ -66,16 +66,16 @@ def get_rgb(v):
     return (to24(r16bit), to24(g16bit), to24(b16bit))
 
 size = 32
-img = Image.new('RGB', (size, size), "black")
+img = Image.new('RGB', (size, size), 0x0)
 pixels = img.load()
 
 px_count = 0
 max_px = size ** 2
-sprite = []
+sprite = [0x0] * max_px
 x = 0
 while px_count < max_px:
     byte = data[x]
-    sprite.append(byte)
+    sprite[x] = byte
     px_count += max(byte - 223, 1)
     x += 1
 
