@@ -294,7 +294,7 @@ std::vector<unsigned char> decompress_3(unsigned int pos, unsigned int width, un
             byte = v[i];
             ++i;
         }
-        output.push(byte);
+        output.push(byte < 224 ? byte : 0);
         ++pixelcount;
     } while(pixelcount < maxpixelcount);
     return output;
