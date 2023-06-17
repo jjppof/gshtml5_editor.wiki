@@ -2,7 +2,7 @@
 
 [GSTLA ROM info overview.](https://docs.google.com/document/d/1nsDI-Bx6p65X25CPGdJOk8K-WVsYjYTBEN-i_bR8bdk/edit)
 
-Spritesheet data is located at 0x08300000 and these are the info:
+Spritesheet data is located at 0x08300000 and these are the info:\
 (When opening the ROM in a hex editor, remember to remove the 08 before, example: 0x08300000 becomes 0x00300000)
 
 - BYTE - Sprite width
